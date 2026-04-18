@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>⚙️ Admin Dashboard</h1>
+    <p>Manage queues, counters, and monitor patient flow.</p>
+</div>
+
+<!-- Stats -->
+<div class="stats-grid">
+    <div class="glass-card stat-card accent fade-in-up">
+        <div class="stat-icon">🎫</div>
+        <div class="stat-value">{{ stats.total_today }}</div>
+        <div class="stat-label">Total Today</div>
+    </div>
+    <div class="glass-card stat-card waiting fade-in-up">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">{{ stats.waiting }}</div>
+        <div class="stat-label">Waiting</div>
+    </div>
+    <div class="glass-card stat-card serving fade-in-up">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ stats.serving }}</div>
+        <div class="stat-label">Serving</div>
+    </div>
+    <div class="glass-card stat-card completed fade-in-up">
+        <div class="stat-icon">🏁</div>
+        <div class="stat-value">{{ stats.completed }}</div>
+        <div class="stat-label">Completed</div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="section-header">
+    <h2>📢 Call Next Patient</h2>
+    <a href="{{ url_for('admin_counters') }}" class="btn btn-outline btn-sm">⚙️ Manage Counters</a>
+</div>
+
+<div class="glass-card" style="margin-bottom: 32px;">
+    <form method="POST" action="{{ url_for('admin_call_next') }}" style="display: flex; gap: 12px; align-items: end; flex-wrap: wrap;">
+        <div class="form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+            <label class="form-label">Select Counter</label>
+            <select class="form-control" name="counter_id" required id="counter-select"></select>
+        </div>
+        <button type="submit" class="btn btn-success">📢 Call Next</button>
+    </form>
+</div>
+
+<script>
+    // Load active counters via API
+    fetch('/api/counters')
+        .then(r => r.json())
+        .then(data => {
+            const sel = document.getElementById('counter-select');
+            data.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.department_name + ' - Counter #' + c.counter_number + (c.token_number ? ' (Serving: ' + c.token_number + ')' : ' (Available)');
+                sel.appendChild(opt);
+            });
+        });
+</script>
+
+<!-- Tokens Table -->
+<div class="section-header" style="justify-content: space-between; align-items: center;">
+    <div>
+        <h2>🎫 Today's Tokens</h2>
+        <span style="color: var(--text-muted); font-size: 0.9rem;">{{ tokens|length }} token(s)</span>
+    </div>
+    <form method="POST" action="{{ url_for('admin_clear_tokens') }}" onsubmit="return confirm('ARE YOU SURE? This will PERMANENTLY DELETE all tokens and reset the queue!');">
+        <button type="submit" class="btn btn-outline btn-danger btn-sm">🗑️ Clear All Tokens</button>
+    </form>
+</div>
+
+{% if tokens %}
+<div class="table-wrapper">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Token</th>
+                <th>Patient</th>
+                <th>Age</th>
+                <th>Type</th>
+                <th>Department</th>
+                <th>Counter</th>
+                <th>Wait (min)</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in tokens %}
+            <tr>
+                <td><span class="token-badge {{ t.color }}" style="font-size: 0.8rem; padding: 3px 10px;">{{ t.token_number }}</span></td>
+                <td style="color: var(--text-primary); font-weight: 500;">{{ t.patient_name }}</td>
+                <td>{{ t.age }}</td>
+                <td>
+                    {% if t.patient_type == 'emergency' %}🔴
+                    {% elif t.patient_type == 'senior' %}🟡
+                    {% else %}🟢{% endif %}
+                    {{ t.patient_type|capitalize }}
+                </td>
+                <td>{{ t.department_name }}</td>
+                <td>{% if t.counter_number %}#{{ t.counter_number }}{% else %}—{% endif %}</td>
+                <td>{{ t.estimated_wait_minutes }}</td>
+                <td><span class="status-badge {{ t.status }}">{{ t.status }}</span></td>
+                <td>
+                    <div class="action-buttons">
+                        {% if t.status == 'waiting' %}
+                        <form method="POST" action="{{ url_for('admin_call_specific', token_id=t.id) }}">
+                            <button type="submit" class="btn btn-primary btn-sm" title="Call to Counter">📢</button>
+                        </form>
+                        {% endif %}
+                        {% if t.status == 'serving' %}
+                        <form method="POST" action="{{ url_for('admin_complete', token_id=t.id) }}">
+                            <button type="submit" class="btn btn-success btn-sm" title="Complete">✓</button>
+                        </form>
+                        {% endif %}
+                        {% if t.status in ['waiting', 'serving'] %}
+                        <form method="POST" action="{{ url_for('admin_cancel', token_id=t.id) }}">
+                            <button type="submit" class="btn btn-danger btn-sm" title="Cancel">✕</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <div class="empty-icon">📭</div>
+    <p>No tokens generated today yet</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh every 15 seconds
+    setTimeout(function() {
+        window.location.reload();
+    }, 15000);
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Token #{{ token.token_number }}{% endblock %}
+
+{% block content %}
+<div class="token-receipt glass-card fade-in-up">
+    <!-- Header -->
+    <div class="receipt-header">
+        <h2>Your Token</h2>
+        <div class="token-badge token-badge-lg {{ token.color }}">
+            {{ token.token_number }}
+        </div>
+    </div>
+
+    <!-- Priority info -->
+    <p style="color: var(--text-secondary); margin-top: 16px;">
+        {% if token.color == 'red' %}
+            🔴 <strong>Emergency Priority</strong> — You will be served first
+        {% elif token.color == 'yellow' %}
+            🟡 <strong>Senior Priority</strong> — Priority queue for senior citizens
+        {% else %}
+            🟢 <strong>General Queue</strong> — Standard queue
+        {% endif %}
+    </p>
+
+    <!-- Details Grid -->
+    <div class="receipt-details">
+        <div class="receipt-detail-item">
+            <div class="detail-label">Patient</div>
+            <div class="detail-value">{{ token.patient_name }}</div>
+        </div>
+        <div class="receipt-detail-item">
+            <div class="detail-label">Age</div>
+            <div class="detail-value">{{ token.age }} years</div>
+        </div>
+        <div class="receipt-detail-item">
+            <div class="detail-label">Department</div>
+            <div class="detail-value">{{ token.department_name }}</div>
+        </div>
+        <div class="receipt-detail-item">
+            <div class="detail-label">Floor</div>
+            <div class="detail-value">{{ token.location_floor }}</div>
+        </div>
+        <div class="receipt-detail-item">
+            <div class="detail-label">Queue Position</div>
+            <div class="detail-value">#{{ token.queue_position }}</div>
+        </div>
+        <div class="receipt-detail-item">
+            <div class="detail-label">Status</div>
+            <div class="detail-value">
+                <span class="status-badge {{ token.status }}">{{ token.status }}</span>
+            </div>
+        </div>
+        {% if token.travel_time_minutes %}
+        <div class="receipt-detail-item full-width">
+            <div class="detail-label">Estimated Travel Time</div>
+            <div class="detail-value">🚗 ~{{ token.travel_time_minutes }} minutes</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Wait Time -->
+    <div class="wait-time-display">
+        <div class="wait-time-value">{{ token.estimated_wait_minutes }} min</div>
+        <div class="wait-time-label">Estimated Waiting Time</div>
+    </div>
+
+    <!-- Actions -->
+    <div style="margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('queue_status', department_id=token.department_id) }}" class="btn btn-outline">📋 View Queue</a>
+        <a href="{{ url_for('register') }}" class="btn btn-outline">🎫 New Token</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline">🏠 Home</a>
+    </div>
+</div>
+{% endblock %}

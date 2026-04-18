@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Display Board — Smart Queue</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        body { 
+            overflow-y: auto; /* Allow vertical scrolling */
+            background: var(--bg-primary);
+        }
+        .navbar, .footer { display: none; }
+        .page-wrapper { padding: 0; min-height: 100vh; }
+        
+        .display-board {
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .display-header {
+            text-align: center;
+            padding: 10px 0 20px 0;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .display-header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            background: linear-gradient(135deg, #f1f5f9, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .display-header .clock {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            font-weight: bold;
+        }
+
+        /* 2-Column Layout */
+        .display-layout {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 32px;
+            flex: 1;
+        }
+
+        /* Left side: Counters */
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            align-content: start;
+        }
+
+        .counter-card {
+            padding: 30px 24px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid var(--border-glass);
+        }
+
+        .counter-card .counter-name {
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .counter-card .counter-dept {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .counter-card .serving-token {
+            font-size: 3.5rem;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 10px 0;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .counter-card .serving-patient {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .counter-card.has-patient {
+            border-color: rgba(34, 197, 94, 0.4);
+            background: linear-gradient(180deg, rgba(34,197,94,0.05) 0%, rgba(34,197,94,0) 100%);
+            box-shadow: 0 10px 40px rgba(34, 197, 94, 0.1);
+        }
+
+        /* Flash Animation for new calls */
+        @keyframes flashCall {
+            0% { transform: scale(1); background-color: transparent; box-shadow: none; }
+            10% { transform: scale(1.05); background-color: rgba(34, 197, 94, 0.3); box-shadow: 0 0 50px rgba(34,197,94,0.5); }
+            100% { transform: scale(1); background-color: transparent; box-shadow: none; }
+        }
+        .flash-active {
+            animation: flashCall 3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Right side: Waiting List */
+        .waiting-panel {
+            background: rgba(17, 24, 39, 0.7);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .waiting-header {
+            background: rgba(0,0,0,0.2);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .waiting-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .waiting-list-container {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .waiting-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            border-left: 4px solid transparent;
+        }
+
+        .waiting-item.prio-1 { border-left-color: var(--red-primary); }
+        .waiting-item.prio-2 { border-left-color: var(--yellow-primary); }
+        .waiting-item.prio-3 { border-left-color: var(--green-primary); }
+
+        .waiting-token {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .waiting-dept {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: right;
+            max-width: 120px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Audio unlock overlay */
+        #audio-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+        }
+        #audio-overlay button {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay to unlock Audio Context -->
+    <div id="audio-overlay" onclick="unlockAudio()">
+        <h1>📢 Click Anywhere to Start Display Board</h1>
+        <p>Browsers require user interaction to allow audio announcements.</p>
+        <button class="btn btn-primary">Start</button>
+    </div>
+
+    <div class="display-board">
+        <!-- Header -->
+        <div class="display-header">
+            <div style="flex: 1; display: flex; justify-content: flex-start;">
+                <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">← Back</a>
+            </div>
+            <h1 style="flex: 2; text-align: center; margin: 0;">🏥 Hospital Smart Queue</h1>
+            <div class="clock" id="display-clock" style="flex: 1; text-align: right;">00:00:00</div>
+        </div>
+
+        <!-- 2-Column Layout -->
+        <div class="display-layout">
+            
+            <!-- Left: Active Counters -->
+            <div class="counter-grid" id="counters-container">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Right: Waiting List -->
+            <div class="waiting-panel">
+                <div class="waiting-header">
+                    <h2>📢 Next In Line</h2>
+                </div>
+                <div class="waiting-list-container" id="waiting-container">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Token Announcement Chime (Optional) -->
+    <!-- You can add an actual mp3 file here if desired, else we just use SpeechSynthesis -->
+
+    <script>
+        // Track state to know when to announce
+        let previousState = {};
+        let audioUnlocked = false;
+        let isFirstFetch = true;
+
+        function unlockAudio() {
+            audioUnlocked = true;
+            document.getElementById('audio-overlay').style.display = 'none';
+            
+            // Play a silent utterance to wake up the speech synthesis engine on iOS/Chrome
+            const initUtterance = new SpeechSynthesisUtterance('');
+            window.speechSynthesis.speak(initUtterance);
+            
+            // Start AJAX loop immediately
+            fetchQueueData();
+            setInterval(fetchQueueData, 3000);
+        }
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('display-clock').textContent = now.toLocaleTimeString('en-IN', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // Announcer Function
+        function announceToken(tokenNumber, counterNumber) {
+            if (!audioUnlocked) return;
+            
+            // Format token to read letters individually (e.g. "R 0 0 1")
+            const formattedToken = tokenNumber.split('').join(' ');
+            
+            const text = `Token number, ${formattedToken}, please proceed to Counter ${counterNumber}.`;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.85; // slightly slower
+            utterance.pitch = 1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Fetch Data
+        async function fetchQueueData() {
+            try {
+                const response = await fetch('/api/queue-status');
+                const data = await response.json();
+                renderBoard(data);
+                isFirstFetch = false;
+            } catch (err) {
+                console.error("Failed to fetch queue data", err);
+            }
+        }
+
+        function renderBoard(data) {
+            const countersContainer = document.getElementById('counters-container');
+            const waitingContainer = document.getElementById('waiting-container');
+
+            // --- 1. Render Counters ---
+            let countersHTML = '';
+            let newAnnouncements = [];
+
+            data.counters.forEach(c => {
+                const isServing = c.token_number ? true : false;
+                const cardClass = isServing ? 'has-patient' : '';
+                
+                // Check if this is a newly assigned token to this counter
+                let flashClass = '';
+                if (isServing && previousState[c.id] !== c.token_number) {
+                    flashClass = 'flash-active';
+                    // We only announce if previousState was actually tracking (not on first load)
+                    if (!isFirstFetch) {
+                        newAnnouncements.push({ token: c.token_number, counter: c.counter_number });
+                    }
+                }
+                
+                // Update tracker
+                previousState[c.id] = c.token_number;
+
+                const tokenHTML = isServing 
+                    ? `
+                        <div style="font-size:0.85rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px;">Now Serving</div>
+                        <div class="serving-token text-${c.color}">${c.token_number}</div>
+                        <div class="serving-patient">${c.patient_name}</div>
+                      `
+                    : `
+                        <div style="font-size:1.5rem; color:var(--text-muted); padding:30px 0;">— Available —</div>
+                      `;
+
+                countersHTML += `
+                    <div class="glass-card counter-card ${cardClass} ${flashClass}" id="counter-card-${c.id}">
+                        <div class="counter-name">Counter ${c.counter_number}</div>
+                        <div class="counter-dept">${c.department_name}</div>
+                        ${tokenHTML}
+                    </div>
+                `;
+            });
+            countersContainer.innerHTML = countersHTML;
+
+            // Make announcements (queued sequentially by the browser)
+            newAnnouncements.forEach(ann => {
+                announceToken(ann.token, ann.counter);
+            });
+
+            // --- 2. Render Waiting ---
+            let waitingHTML = '';
+            // Only show top 10 to fit on screen
+            const visibleWaiting = data.waiting.slice(0, 10);
+            
+            if (visibleWaiting.length === 0) {
+                waitingHTML = `
+                    <div style="text-align:center; color:var(--text-muted); padding:40px 20px;">
+                        <div style="font-size:2rem; margin-bottom:10px;">🎉</div>
+                        Waiting queue is empty
+                    </div>
+                `;
+            } else {
+                visibleWaiting.forEach(w => {
+                    waitingHTML += `
+                        <div class="waiting-item prio-${w.priority} fade-in-up">
+                            <div class="waiting-token text-${w.color}">${w.token_number}</div>
+                            <div class="waiting-dept">${w.department_name}</div>
+                        </div>
+                    `;
+                });
+            }
+            waitingContainer.innerHTML = waitingHTML;
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Queue Token Management System — Intelligent hospital queue management with priority-based tokens">
+    <title>{% block title %}Smart Queue{% endblock %} — Hospital Token System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('index') }}" class="navbar-brand">
+                <div class="logo-icon">🏥</div>
+                Smart Queue
+            </a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">🏠 Home</a></li>
+                <li><a href="{{ url_for('register') }}" class="{% if request.endpoint == 'register' %}active{% endif %}">🎫 Get Token</a></li>
+                <li><a href="{{ url_for('queue_status') }}" class="{% if request.endpoint == 'queue_status' %}active{% endif %}">📋 Queue</a></li>
+                <li><a href="{{ url_for('display') }}" class="{% if request.endpoint == 'display' %}active{% endif %}">📺 Display</a></li>
+                <li><a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint in ['admin_dashboard','admin_counters'] %}active{% endif %}">⚙️ Admin</a></li>
+                {% if session.get('admin_logged_in') %}
+                <li><a href="{{ url_for('admin_logout') }}" style="color: var(--red-primary);">🚪 Logout</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="page-wrapper">
+        <div class="container">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            Smart Queue Token Management System &copy; 2026 &mdash; Digital Healthcare Solution
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

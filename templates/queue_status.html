@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Queue Status{% endblock %}
+
+{% block content %}
+<div class="page-title">
+    <h1>📋 Live Queue Status</h1>
+    <p>Real-time view of the current hospital queue.</p>
+</div>
+
+<!-- Department Filter -->
+<div class="filter-bar">
+    <form method="GET" action="{{ url_for('queue_status') }}" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <select class="form-control" name="department_id" style="max-width: 300px;">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept.id }}" {% if selected_dept == dept.id %}selected{% endif %}>{{ dept.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    </form>
+</div>
+
+<!-- Now Serving -->
+<div class="section-header">
+    <h2>✅ Now Serving</h2>
+</div>
+
+{% if serving %}
+<div class="stats-grid" style="margin-bottom: 32px;">
+    {% for s in serving %}
+    <div class="glass-card fade-in-up" style="text-align: center;">
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
+            Counter {{ s.counter_number }}{% if s.department_name %} &middot; {{ s.department_name }}{% endif %}
+        </div>
+        <div class="token-badge {{ s.color }}" style="font-size: 1.5rem; padding: 12px 24px;">
+            {{ s.token_number }}
+        </div>
+        <div style="margin-top: 10px; color: var(--text-secondary); font-size: 0.9rem;">
+            {{ s.patient_name }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state" style="margin-bottom: 32px;">
+    <div class="empty-icon">📭</div>
+    <p>No patients currently being served</p>
+</div>
+{% endif %}
+
+<!-- Waiting Queue -->
+<div class="section-header">
+    <h2>⏳ Waiting Queue</h2>
+    <span style="color: var(--text-muted); font-size: 0.9rem;">{{ waiting|length }} patient(s)</span>
+</div>
+
+{% if waiting %}
+<div class="queue-list">
+    {% for w in waiting %}
+    <div class="queue-item fade-in-up">
+        <span class="queue-rank">#{{ loop.index }}</span>
+        <span class="token-badge {{ w.color }}" style="font-size: 0.85rem; padding: 4px 12px;">{{ w.token_number }}</span>
+        <div class="queue-info">
+            <div class="patient-name">{{ w.patient_name }}</div>
+            {% if w.department_name %}
+            <div class="dept-info">{{ w.department_name }}</div>
+            {% endif %}
+        </div>
+        <span style="color: var(--text-muted); font-size: 0.85rem;">~{{ w.estimated_wait_minutes }} min</span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card empty-state">
+    <div class="empty-icon">🎉</div>
+    <p>No patients in the waiting queue</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Auto-refresh every 10 seconds
+    setTimeout(function() {
+        window.location.reload();
+    }, 10000);
+</script>
+{% endblock %}

@@ -1,0 +1,390 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Interactive Particle Background Full Screen -->
+<canvas id="particle-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: -10; pointer-events: none;"></canvas>
+
+<!-- Premium Hero Section -->
+<section class="hero refined-hero" style="position: relative; padding: 80px 0 60px; text-align: left; z-index: 10;">
+
+    <!-- Abstract Gradient Blobs -->
+    <div class="mouse-glow" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(0,0,0,0) 70%); z-index: -1; pointer-events: none; transition: 0.1s ease-out;"></div>
+    
+    <div style="position: absolute; top: -50px; right: -5%; width: 500px; height: 500px; background: rgba(99, 102, 241, 0.08); filter: blur(120px); border-radius: 50%; z-index: -1; pointer-events: none;"></div>
+    <div style="position: absolute; bottom: -100px; left: -10%; width: 400px; height: 400px; background: rgba(34,197,94,0.05); filter: blur(100px); border-radius: 50%; z-index: -1; pointer-events: none;"></div>
+
+    <div class="hero-center" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 60px; text-align: center; max-width: 1000px; margin: 0 auto;">
+        <!-- Top Content -->
+        <div class="hero-content" style="position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;">
+            <h1 class="glitch-text" style="font-size: clamp(2.8rem, 4.5vw, 4.2rem); font-weight: 900; line-height: 1.2; margin-bottom: 24px; text-align: center; letter-spacing: -0.03em; animation: fadeInUp 1s ease-out;">
+                Smart Queue <br>
+                <span style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 40px rgba(99, 102, 241, 0.3);">Token Management System</span>
+            </h1>
+            <p class="subtitle" style="text-align: center; margin: 0 auto 40px auto; max-width: 600px; font-size: 1.15rem; color: var(--text-secondary); line-height: 1.6; animation: fadeInUp 1.2s ease-out;">
+                Eliminate waiting room anxiety. Get your token digitally, track real-time queue status, and arrive exactly when it's your turn.
+            </p>
+            <div class="hero-actions" style="justify-content: center; animation: fadeInUp 1.4s ease-out; display: flex; gap: 20px; flex-wrap: wrap;">
+                <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 18px 36px; font-size: 1.05rem; border-radius: 50px; font-weight: 700; transition: all 0.3s ease; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);">
+                    <span style="font-size: 1.2rem; margin-right: 6px;">🎫</span> Get Token Now
+                </a>
+                <a href="{{ url_for('queue_status') }}" class="btn btn-outline" style="padding: 18px 36px; font-size: 1.05rem; border-radius: 50px; font-weight: 600; background: rgba(255,255,255,0.02); text-shadow: none; border-color: rgba(255,255,255,0.15); backdrop-filter: blur(10px);">
+                    <span style="font-size: 1.2rem; margin-right: 6px;">📊</span> Live Status
+                </a>
+            </div>
+        </div>
+        
+        <!-- Bottom Graphics / UI Mockups -->
+        <div class="hero-graphic" id="parallax-scene" style="display: flex; justify-content: center; align-items: center; gap: 40px; position: relative; height: 380px; animation: fadeIn 1.5s ease-out; width: 100%; flex-wrap: wrap;">
+            <!-- Glowing decorative rings behind both cards -->
+            <div class="parallax-layer rings-layer" data-speed="0.015" style="position: absolute; top: 50%; left: 50%; width: 650px; height: 650px; border: 1px dashed rgba(99, 102, 241, 0.3); border-radius: 50%; z-index: 1; transform: translate(-50%, -50%); transform-origin: center; animation: spinCenter 40s linear infinite; pointer-events: none;"></div>
+            <div class="parallax-layer rings-layer" data-speed="-0.01" style="position: absolute; top: 50%; left: 50%; width: 500px; height: 500px; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 50%; z-index: 1; transform: translate(-50%, -50%); box-shadow: inset 0 0 60px rgba(255,255,255,0.02); transform-origin: center; animation: spinCenter 25s linear infinite reverse; pointer-events: none;"></div>
+            
+            <!-- Floating Abstract Ticket Graphic (1) -->
+            <div class="glass-card mockup-card parallax-layer" data-speed="0.03" data-rotation="-3deg" style="position: relative; transform: rotate(-3deg); width: 280px; padding: 40px 30px; border-radius: 24px; z-index: 3; animation: float-left 7s ease-in-out infinite; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15); background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(99, 102, 241, 0.05)); display: flex; justify-content: center; align-items: center; margin-bottom: 24px; box-shadow: inset 0 0 20px rgba(99, 102, 241, 0.2), 0 0 20px rgba(99, 102, 241, 0.2);">
+                    <span style="font-size: 2.5rem; text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);">🎫</span>
+                </div>
+                <div style="font-size: 1.6rem; font-weight: 800; font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; letter-spacing: -0.02em;">
+                    Digital Token
+                </div>
+                <div style="font-size: 0.95rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 24px;">
+                    Paperless & Priority-Based
+                </div>
+                <div style="width: 100%; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0, rgba(255,255,255,0.1) 8px, transparent 8px, transparent 16px);"></div>
+                <div style="margin-top: 24px; display: flex; gap: 8px; justify-content: center;">
+                    <div style="height: 6px; width: 40px; background: var(--accent); border-radius: 10px; box-shadow: 0 0 10px var(--accent-glow);"></div>
+                    <div style="height: 6px; width: 40px; background: rgba(255,255,255,0.1); border-radius: 10px;"></div>
+                    <div style="height: 6px; width: 40px; background: rgba(255,255,255,0.1); border-radius: 10px;"></div>
+                </div>
+            </div>
+
+            <!-- Second Floating Graphic (2) -->
+            <div class="glass-card mockup-card parallax-layer" data-speed="0.04" data-rotation="4deg" style="position: relative; transform: rotate(4deg); width: 280px; padding: 40px 30px; border-radius: 24px; z-index: 3; animation: float-right 8s ease-in-out infinite 1s; box-shadow: 0 20px 50px rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.15); background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.05)); display: flex; justify-content: center; align-items: center; margin-bottom: 24px; box-shadow: inset 0 0 20px rgba(34, 197, 94, 0.2), 0 0 20px rgba(34, 197, 94, 0.2);">
+                    <span style="font-size: 2.5rem; text-shadow: 0 0 20px rgba(34, 197, 94, 0.5);">📊</span>
+                </div>
+                <div style="font-size: 1.6rem; font-weight: 800; font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #fff, #86efac); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; letter-spacing: -0.02em;">
+                    Live Status
+                </div>
+                <div style="font-size: 0.95rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 24px;">
+                    Real-Time Tracking
+                </div>
+                <div style="width: 100%; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.1) 0, rgba(255,255,255,0.1) 8px, transparent 8px, transparent 16px);"></div>
+                <div style="margin-top: 24px; display: flex; gap: 8px; justify-content: center;">
+                    <div style="height: 6px; width: 40px; background: #22c55e; border-radius: 10px; box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);"></div>
+                    <div style="height: 6px; width: 40px; background: rgba(255,255,255,0.1); border-radius: 10px;"></div>
+                    <div style="height: 6px; width: 40px; background: rgba(255,255,255,0.1); border-radius: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Stats -->
+<section class="stats-grid" style="position: relative; z-index: 20; margin-top: 30px; animation: fadeInUp 1.6s ease-out;">
+    <div class="glass-card stat-card accent" style="padding: 28px; border-radius: 20px; background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-top: 1px solid rgba(255,255,255,0.12);">
+        <div class="stat-icon" style="margin-bottom: 20px; box-shadow: 0 0 25px rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.2);">🎫</div>
+        <div class="stat-value" style="font-size: 2.6rem; background: linear-gradient(to right, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ stats.total_today }}</div>
+        <div class="stat-label" style="font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 700;">Tokens Today</div>
+    </div>
+    <div class="glass-card stat-card waiting" style="padding: 28px; border-radius: 20px; background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-top: 1px solid rgba(255,255,255,0.12);">
+        <div class="stat-icon" style="margin-bottom: 20px; box-shadow: 0 0 25px rgba(245, 158, 11, 0.3); background: rgba(245, 158, 11, 0.2);">⏳</div>
+        <div class="stat-value" style="font-size: 2.6rem; background: linear-gradient(to right, #fff, #fcd34d); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ stats.waiting }}</div>
+        <div class="stat-label" style="font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 700;">Waiting</div>
+    </div>
+    <div class="glass-card stat-card serving" style="padding: 28px; border-radius: 20px; background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-top: 1px solid rgba(255,255,255,0.12);">
+        <div class="stat-icon" style="margin-bottom: 20px; box-shadow: 0 0 25px rgba(34, 197, 94, 0.3); background: rgba(34, 197, 94, 0.2);">✅</div>
+        <div class="stat-value" style="font-size: 2.6rem; background: linear-gradient(to right, #fff, #86efac); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ stats.serving }}</div>
+        <div class="stat-label" style="font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 700;">Now Serving</div>
+    </div>
+    <div class="glass-card stat-card completed" style="padding: 28px; border-radius: 20px; background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8)); border-top: 1px solid rgba(255,255,255,0.12);">
+        <div class="stat-icon" style="margin-bottom: 20px; box-shadow: 0 0 25px rgba(129, 140, 248, 0.3); background: rgba(129, 140, 248, 0.2);">🏁</div>
+        <div class="stat-value" style="font-size: 2.6rem; background: linear-gradient(to right, #fff, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">{{ stats.completed }}</div>
+        <div class="stat-label" style="font-size: 0.85rem; letter-spacing: 0.1em; font-weight: 700;">Completed</div>
+    </div>
+</section>
+
+<!-- Departments Array -->
+<section style="margin-top: 80px; margin-bottom: 60px;">
+    <div class="section-header" style="text-align: center; margin-bottom: 40px;">
+        <span style="font-size: 0.9rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.15em;">Facilities</span>
+        <h2 style="font-size: 2.5rem; margin-top: 8px;">Medical Departments</h2>
+        <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 12px auto 0;">Specialized care units fully integrated with our priority tracking architecture.</p>
+    </div>
+    
+    <div class="dept-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;">
+        {% for dept in departments %}
+        <div class="glass-card dept-card fade-in-up" style="padding: 30px; position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 20px; transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1); background: rgba(17, 24, 39, 0.4);">
+            <!-- Subtle hover blur blob -->
+            <div class="blob-glow" style="position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; background: rgba(99, 102, 241, 0); filter: blur(45px); border-radius: 50%; transition: all 0.6s ease; pointer-events: none; z-index: 0;"></div>
+            
+            <div style="width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01)); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.1); z-index: 1; box-shadow: inset 0 2px 10px rgba(255,255,255,0.05);">
+                {% if 'Cardio' in dept.name %}🫀
+                {% elif 'Neuro' in dept.name %}🧠
+                {% elif 'Ortho' in dept.name %}🦴
+                {% elif 'Pediatrics' in dept.name %}🧸
+                {% elif 'Dental' in dept.name %}🦷
+                {% elif 'Eye' in dept.name or 'Ophthal' in dept.name %}👁️
+                {% elif 'General' in dept.name %}🩺
+                {% else %}🏥{% endif %}
+            </div>
+            
+            <h3 style="margin-bottom: 16px; font-size: 1.35rem; z-index: 1; font-weight: 700; color: #f8fafc;">{{ dept.name }}</h3>
+            
+            <div style="margin-top: auto; z-index: 1; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.05);">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 0.95rem; font-weight: 500;">
+                    <span style="font-size: 1.1rem; filter: grayscale(100%) opacity(70%);">📍</span>
+                    Level {{ dept.location_floor }} Floor
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 0.95rem; font-weight: 500;">
+                    <span style="font-size: 1.1rem; filter: grayscale(100%) opacity(70%);">⏱️</span>
+                    ~{{ dept.avg_consultation_minutes }} min per patient
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Smart Priority Architecture -->
+<section class="glass-card priority-section" style="margin-top: 80px; margin-bottom: 80px; padding: 48px; border-radius: 30px; position: relative; overflow: hidden; border: 1px solid rgba(99, 102, 241, 0.2); box-shadow: 0 40px 100px rgba(0,0,0,0.5);">
+    <!-- Background styling for priority pane -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.12), transparent 70%); z-index: 0; pointer-events: none;"></div>
+    
+    <div style="position: relative; z-index: 1; text-align: center; margin-bottom: 48px;">
+        <h2 style="font-size: 2.2rem; font-weight: 900; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Triage Priority Index</h2>
+        <p style="color: var(--text-muted); margin-top: 12px; font-size: 1.1rem;">Our algorithm ensures critical cases are handled first, maintaining fairness via digital tiering.</p>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; position: relative; z-index: 1;">
+        
+        <div style="background: linear-gradient(145deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.01)); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.4s ease; backdrop-filter: blur(10px);">
+            <div class="legend-dot red" style="width: 24px; height: 24px; margin-bottom: 20px; box-shadow: 0 0 25px var(--red-glow), inset 0 0 10px rgba(255,255,255,0.5);"></div>
+            <h3 style="font-size: 1.25rem; color: #fca5a5; margin-bottom: 12px; font-weight: 700;">Immediate / Emergency</h3>
+            <p style="font-size: 0.95rem; color: #94a3b8; line-height: 1.6;">Absolute highest priority. System overrides the standard queue to assign instant consultation slots.</p>
+        </div>
+        
+        <div style="background: linear-gradient(145deg, rgba(245, 158, 11, 0.05), rgba(245, 158, 11, 0.01)); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.4s ease; backdrop-filter: blur(10px);">
+            <div class="legend-dot yellow" style="width: 24px; height: 24px; margin-bottom: 20px; box-shadow: 0 0 25px var(--yellow-glow), inset 0 0 10px rgba(255,255,255,0.5);"></div>
+            <h3 style="font-size: 1.25rem; color: #fcd34d; margin-bottom: 12px; font-weight: 700;">Priority / Senior</h3>
+            <p style="font-size: 0.95rem; color: #94a3b8; line-height: 1.6;">Accelerated queue progression reserved for senior citizens (60+) or semi-urgent medical profiles.</p>
+        </div>
+        
+        <div style="background: linear-gradient(145deg, rgba(34, 197, 94, 0.05), rgba(34, 197, 94, 0.01)); border: 1px solid rgba(34, 197, 94, 0.2); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; align-items: center; text-align: center; transition: all 0.4s ease; backdrop-filter: blur(10px);">
+            <div class="legend-dot green" style="width: 24px; height: 24px; margin-bottom: 20px; box-shadow: 0 0 25px var(--green-glow), inset 0 0 10px rgba(255,255,255,0.5);"></div>
+            <h3 style="font-size: 1.25rem; color: #86efac; margin-bottom: 12px; font-weight: 700;">Standard Care</h3>
+            <p style="font-size: 0.95rem; color: #94a3b8; line-height: 1.6;">Linear progression standard care flow. Served smoothly based strictly on exact digital arrival time.</p>
+        </div>
+        
+    </div>
+</section>
+
+<!-- Advanced Scripts for High-End Interactivity -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Parallax Effect for Hover
+        const heroSection = document.querySelector('.hero');
+        const layers = document.querySelectorAll('.parallax-layer');
+        const mouseGlow = document.querySelector('.mouse-glow');
+
+        if(heroSection) {
+            heroSection.addEventListener('mousemove', (e) => {
+                const rect = heroSection.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Move Glow
+                if(mouseGlow) {
+                    mouseGlow.style.transform = `translate(${x - 300}px, ${y - 300}px)`; // 300 is half the glow width
+                }
+
+                // Parallax layers
+                layers.forEach(layer => {
+                    const speed = layer.getAttribute('data-speed');
+                    const xPos = (centerX - x) * speed;
+                    const yPos = (centerY - y) * speed;
+                    
+                    if (layer.classList.contains('rings-layer')) {
+                        layer.style.transform = `translate(calc(-50% + ${xPos}px), calc(-50% + ${yPos}px))`;
+                    } else if (layer.classList.contains('mockup-card')) {
+                        const rot = layer.getAttribute('data-rotation') || '0deg';
+                        layer.style.transform = `translate(${xPos}px, ${yPos}px) rotate(${rot})`;
+                    }
+                });
+            });
+
+            heroSection.addEventListener('mouseleave', () => {
+                if(mouseGlow) mouseGlow.style.transform = `translate(-50%, -50%)`;
+                layers.forEach(layer => {
+                    if (layer.classList.contains('rings-layer')) {
+                        layer.style.transform = `translate(-50%, -50%)`;
+                    } else if (layer.classList.contains('mockup-card')) {
+                        const rot = layer.getAttribute('data-rotation') || '0deg';
+                        layer.style.transform = `rotate(${rot})`;
+                    }
+                });
+            });
+        }
+
+        // Particle Canvas Logic
+        const canvas = document.getElementById('particle-canvas');
+        if(canvas) {
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2 + 0.5;
+                    this.baseX = this.x;
+                    this.baseY = this.y;
+                    this.density = (Math.random() * 30) + 1;
+                    this.speedX = Math.random() * 1 - 0.5;
+                    this.speedY = Math.random() * 1 - 0.5;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+
+                    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+                }
+                draw() {
+                    ctx.fillStyle = 'rgba(99, 102, 241, 0.4)';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                particlesArray = [];
+                for (let i = 0; i < 150; i++) {
+                    particlesArray.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+
+                    // Connect lines
+                    for (let j = i; j < particlesArray.length; j++) {
+                        const dx = particlesArray[i].x - particlesArray[j].x;
+                        const dy = particlesArray[i].y - particlesArray[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < 120) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(99, 102, 241, ${1 - distance/120})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particlesArray[i].x, particlesArray[i].y);
+                            ctx.lineTo(particlesArray[j].x, particlesArray[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+
+            init();
+            animate();
+        }
+    });
+</script>
+
+<!-- Additional Custom Styles for the premium homepage feel -->
+<style>
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px) rotate(4deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+    100% { transform: translateY(0px) rotate(4deg); }
+}
+@keyframes float-left {
+    0% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-15px) rotate(-1deg); }
+    100% { transform: translateY(0px) rotate(-3deg); }
+}
+@keyframes float-right {
+    0% { transform: translateY(0px) rotate(4deg); }
+    50% { transform: translateY(-15px) rotate(2deg); }
+    100% { transform: translateY(0px) rotate(4deg); }
+}
+@keyframes spinCenter {
+    0% { transform: translate(-50%, -50%) rotate(0deg); }
+    100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes pulse-dot-anim {
+    0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+    70% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+}
+@keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; filter: blur(20px); }
+    to { opacity: 1; filter: blur(0); }
+}
+
+/* Classes */
+.pulse-dot {
+    animation: pulse-dot-anim 2s infinite;
+}
+.dept-card {
+    cursor: pointer;
+}
+.dept-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    background: rgba(30, 41, 59, 0.7) !important;
+}
+.dept-card:hover .blob-glow {
+    background: rgba(99, 102, 241, 0.4);
+    opacity: 1;
+}
+.priority-section > div > div:hover {
+    transform: translateY(-8px);
+    background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)) !important;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+/* Responsiveness adjustments */
+@media (max-width: 992px) {
+    .refined-hero { padding: 40px 0; text-align: center; }
+    .hero-split { flex-direction: column; gap: 60px; }
+    .hero-content { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px;}
+    .hero-content h1 { text-align: center !important; }
+    .hero-content p { text-align: center !important; }
+    .hero-actions { justify-content: center !important; width: 100%; }
+    .hero-graphic { margin-top: 20px; height: 380px; }
+    .mockup-card { transform: scale(0.9) !important; animation: float 6s ease-in-out infinite !important;}
+}
+</style>
+{% endblock %}

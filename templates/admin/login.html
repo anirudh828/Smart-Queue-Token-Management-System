@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="page-title" style="text-align: center;">
+    <h1>🔐 Admin Login</h1>
+    <p>Enter your credentials to access the admin panel.</p>
+</div>
+
+<div class="glass-card" style="max-width: 440px; margin: 0 auto;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message {{ category }}" style="
+                padding: 12px 18px;
+                border-radius: var(--radius-sm);
+                margin-bottom: 20px;
+                font-size: 0.9rem;
+                font-weight: 500;
+                {% if category == 'error' %}
+                    background: rgba(239, 68, 68, 0.12);
+                    color: var(--red-primary);
+                    border: 1px solid rgba(239, 68, 68, 0.25);
+                {% elif category == 'success' %}
+                    background: rgba(34, 197, 94, 0.12);
+                    color: var(--green-primary);
+                    border: 1px solid rgba(34, 197, 94, 0.25);
+                {% else %}
+                    background: rgba(245, 158, 11, 0.12);
+                    color: var(--yellow-primary);
+                    border: 1px solid rgba(245, 158, 11, 0.25);
+                {% endif %}
+            ">
+                {% if category == 'error' %}⚠️
+                {% elif category == 'success' %}✅
+                {% else %}ℹ️{% endif %}
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin_login') }}">
+        <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input type="text" class="form-control" id="username" name="username" placeholder="Enter username" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Enter password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+            🔓 Log In
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">← Back to Home</a>
+    </div>
+</div>
+{% endblock %}
